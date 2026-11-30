@@ -70,9 +70,9 @@ header{padding:26px 0 18px;display:flex;align-items:center;justify-content:space
 .card h3{margin:0 0 4px;font-size:15.5px;display:flex;align-items:center;gap:9px;}
 .card h3 .ic{width:24px;height:24px;border-radius:7px;background:rgba(34,211,238,.14);display:inline-flex;align-items:center;justify-content:center;color:var(--cyan);font-size:13px;}
 .desc{color:var(--muted);font-size:12.5px;margin:0 0 14px;}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;grid-gap:16px;gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:14px;gap:14px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:12px;gap:12px;}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
 
 /* ============ 控件 ============ */
@@ -113,7 +113,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;}
 input[type=file]{display:none;}
 
 /* ============ 统计卡 ============ */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:4px;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-gap:12px;gap:12px;margin-bottom:4px;}
 .stat{background:linear-gradient(140deg,rgba(34,211,238,.07),rgba(167,139,250,.06));border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
 .stat .k{color:var(--muted);font-size:11.5px;}
 .stat .v{font-size:23px;font-weight:800;margin-top:3px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
@@ -188,7 +188,7 @@ th.th-sel{cursor:pointer;user-select:none;}
 .model-item .nm{font-weight:600;font-size:12.5px;}
 .model-item .nm small{display:block;color:var(--muted);font-weight:400;font-size:10.5px;}
 .model-item .ctx{color:var(--violet);font-family:monospace;font-size:11.5px;white-space:nowrap;}
-.slice-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+.slice-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-gap:10px;gap:10px;}
 .slice-card{padding:12px;border:1px solid var(--line);border-radius:11px;background:rgba(7,11,26,.5);transition:.18s;}
 .slice-card:hover{border-color:var(--cyan);transform:translateY(-2px);}
 .slice-card .si{font-size:16px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
@@ -296,7 +296,7 @@ details.advanced-box>.card{margin-top:0;}
 .batchbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 13px;border:1px dashed var(--line2);border-radius:11px;background:rgba(34,211,238,.05);margin-bottom:12px;}
 .batchbar .bt{font-size:12px;color:var(--muted);margin-right:2px;}
 .batchbar button{background:rgba(34,211,238,.10);border-color:rgba(34,211,238,.35);}
-.opgrid{display:grid;grid-template-columns:1.05fr 1.25fr 1fr auto;gap:10px;align-items:end;}
+.opgrid{display:grid;grid-template-columns:1.05fr 1.25fr 1fr auto;grid-gap:10px;gap:10px;align-items:end;}
 .opgrid .fld span{font-size:11.5px;}
 .paramwrap{display:flex;gap:8px;flex-wrap:wrap;align-items:end;}
 .paramwrap .fld{min-width:104px;}
@@ -507,7 +507,7 @@ details.advanced-box>.card{margin-top:0;}
 
     <div class="card">
       <h3><span class="ic">⚗</span>添加处理规则</h3>
-      <p class="desc">选一列原始字段 → 选一种处理方式 → 需要时填写参数 → 起个新列名 → 添加。可以连续添加多条，一次执行。</p>
+      <p class="desc">选一列原始字段 → 选一种处理方式 → 需要时填写参数 → 起个目标列名 → 添加。可以连续添加多条，一次执行。目标列名填已有列名时会覆盖该列数据，不会重复建列或报错。</p>
       <div class="batchbar">
         <span class="bt">常用一键添加：</span>
         <button class="mini" id="btn-quick-id">身份证 → 出生日期 + 性别 + 年龄</button>
@@ -517,10 +517,17 @@ details.advanced-box>.card{margin-top:0;}
       <div class="opgrid">
         <label class="fld"><span>源字段（用哪一列算）</span><select id="procField"></select></label>
         <label class="fld"><span>处理方式</span><select id="procOp"></select></label>
-        <label class="fld"><span>新列名（可留空自动命名）</span><input type="text" id="procName" placeholder="例如：年龄"></label>
+        <label class="fld"><span>目标列名（留空自动命名；填已有列名则覆盖）</span><input type="text" id="procName" placeholder="例如：年龄"></label>
         <button class="primary" id="btn-add-rule" style="height:37px;">+ 添加规则</button>
       </div>
       <div class="paramwrap" id="procParamWrap" style="margin-top:10px;"></div>
+      <div class="row" style="margin-top:10px;gap:14px;align-items:center;">
+        <label class="fld"><span>覆盖已有列时遇到空值 / 异常</span><select id="procOverwriteEmpty">
+          <option value="keep" selected>保留原值（推荐）</option>
+          <option value="clear">清空该格</option>
+        </select></label>
+        <span style="color:var(--muted);font-size:11.5px;">仅当目标列名填了已有列名时生效：计算结果为空或该行异常时按此策略处理。新增列不受影响，空就是空。</span>
+      </div>
       <div id="procRuleList" style="margin-top:14px;"></div>
       <div class="row" style="margin-top:12px;">
         <button class="primary" id="btn-proc-run">▶ 执行处理</button>
@@ -532,7 +539,7 @@ details.advanced-box>.card{margin-top:0;}
 
       <div class="card" id="procPreviewCard" style="display:none;background:rgba(7,11,26,.4);box-shadow:none;margin-top:14px;">
         <div class="row" style="margin-bottom:10px;"><b>处理结果预览</b>
-          <span style="color:var(--muted);font-size:11.5px;">黄色底为本次新增列</span>
+          <span style="color:var(--muted);font-size:11.5px;">黄色底为本次处理的列（新增或覆盖）</span>
           <button class="mini" id="btn-proc-export-xlsx">导出 XLSX</button>
           <button class="mini" id="btn-proc-export-csv">导出 CSV</button>
         </div>
@@ -663,7 +670,7 @@ details.advanced-box>.card{margin-top:0;}
           <label class="fld" style="margin-bottom:8px;"><span>模型系列 / 版本</span>
             <select id="modelSel"></select>
           </label>
-          <div id="modelList" style="max-height:250px;overflow:auto;display:grid;gap:6px;grid-template-columns:1fr 1fr;"></div>
+          <div id="modelList" style="max-height:250px;overflow:auto;display:grid;grid-gap:6px;gap:6px;grid-template-columns:1fr 1fr;"></div>
         </div>
         <div>
           <div class="stats" style="grid-template-columns:1fr 1fr;">
@@ -969,7 +976,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:36px;padding
     <tr><td colspan="2" style="color:#5b6780;">以上文本处理只影响新列，原始列保持不变，可放心反复试。</td></tr>
     <tr><td colspan="2" style="color:#5b6780;">"提取数字"会把多段数字连在一起，如"2026年3月"→20263；需要固定位置请用"截取"。</td></tr>
     <tr><td colspan="2" style="color:#5b6780;">"拼接"结果为空时会多一个连接符，可导回 Excel 再清理，或改用查找替换去掉。</td></tr>
-    <tr><td colspan="2" style="color:#5b6780;">建议新列名简短明确（如"年龄""出生日期"），导出后便于他人阅读。</td></tr>
+    <tr><td colspan="2" style="color:#5b6780;">建议目标列名简短明确（如"年龄""出生日期"），导出后便于他人阅读。</td></tr>
     <tr><td rowspan="4">金额与数值</td><td>→ 换算为元 / 换算为万元</td><td>以表头单位为准（万元/亿元/元），表头没写时取单元格单位，再没有按参数选择</td></tr>
     <tr><td>→ 金额分档</td><td>1万以下 / 1-10万 / 10-100万 / 100-1000万 / 1000万以上</td></tr>
     <tr><td>→ 四舍五入</td><td>自填保留位数，如 2 位</td></tr>
@@ -979,12 +986,33 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:36px;padding
     <tr><td colspan="2" style="color:#5b6780;">要素提取是规则匹配，仅供快速浏览，重要结论请回原文核对。</td></tr>
   </table>
 
-  <h3>2.4 一个完整例子</h3>
+  <h3>2.4 目标列与覆盖规则（新增列的写入方式）</h3>
+  <p>每条规则的计算结果写到「目标列」里。目标列名怎么填，决定了它是新增还是覆盖：</p>
+  <table>
+    <tr><th>目标列名</th><th>效果</th><th>说明</th></tr>
+    <tr><td>留空</td><td>自动命名新增一列</td><td>用处理方式的默认名（如"年龄"）；若已有同名列，自动加 <code>_1</code>、<code>_2</code> 后缀，<b>不会覆盖</b>你原有的列。</td></tr>
+    <tr><td>填一个不存在的名字</td><td>新增这一列</td><td>列名就叫你填的名字。</td></tr>
+    <tr><td>填一个已有的列名</td><td><b>覆盖该列数据</b></td><td>不新建重复列、不报错；该列每一格被本次计算结果替换。</td></tr>
+  </table>
+  <div class="tip"><b>字段类型</b>
+    所有结果都以<b>文本</b>写入单元格。其中年龄、天数、金额、长度等是纯数字串（如 <code>41</code>、<code>358</code>），导出后 Excel 会自动识别为数值可直接求和；出生日期、标准日期等是 <code>YYYY-MM-DD</code> 文本；性别、籍贯、分档等是中文文本。覆盖已有列时同样按文本写入。
+  </div>
+  <div class="warn"><b>空值与异常怎么处理</b>
+    计算结果为空（原值缺失、格式无法识别、超出范围如负年龄）或该行计算抛异常时：<br>
+    ① <b>新增列</b>：该格留空，不影响其它格。<br>
+    ② <b>覆盖已有列</b>：按「覆盖已有列时遇到空值 / 异常」的设置处理——默认<b>保留原值</b>（不破坏你原来的数据），也可选<b>清空该格</b>。<br>
+    无论哪种，异常都会在结果下方提示框逐条列出（第几行、什么原因），并继续处理其余行，不会整体失败。
+  </div>
+  <div class="tip"><b>小提示</b>
+    想"就地更新"某列（比如把"金额"列直接换算成"元"），就把目标列名填成 <code>金额</code>；想保留原列再算一列新的，就填个新名字或留空。同一列被多条规则覆盖时，按规则顺序执行，后一条覆盖前一条。
+  </div>
+
+  <h3>2.5 一个完整例子</h3>
   <p>表里有"身份证号""案号""涉案金额（万元）"三列，想要一张能直接分析的宽表：</p>
   <ol>
     <li>一键「身份证 → 出生日期 + 性别 + 年龄」，年龄按对照日期 2026-11-24 计算。</li>
     <li>一键「案号 → 年份 + 地区 + 类型」。</li>
-    <li>加一条「金额 → 换算为元」，新列名"涉案金额(元)"。</li>
+    <li>加一条「金额 → 换算为元」，目标列名"涉案金额(元)"。</li>
     <li>点「执行处理」，导出的表就多了 8 列，可直接拿去做透视或汇报。</li>
   </ol>
 </section>
@@ -1144,9 +1172,9 @@ function ensureLib(id,globalName){
 function ensureXLSX(){ ensureLib('lib-xlsx','XLSX'); }
 function ensureJSZip(){ ensureLib('lib-jszip','JSZip'); }
 
-async function readTableFile(file){
+function readTableFile(file){
   ensureXLSX();
-  var u8=await fileToBytes(file);
+  return fileToBytes(file).then(function(u8){
   var name=file.name||'';
   var wb;
   if (/\.csv$/i.test(name)){
@@ -1199,6 +1227,7 @@ async function readTableFile(file){
     seen[h]=1; return h;
   });
   return { headers:head, rows:rows, sheet:wb.SheetNames[0], name:name };
+  });
 }
 
 /* ---------------- 字段类型识别 ---------------- */
@@ -2026,7 +2055,7 @@ function paramText(op,params){
    单行异常只记录并留空，不中断整体流程。 */
 var MAX_PROCESS_ISSUES=200;
 function runProcess(P,base){
-  var hs=P.headers.slice(), rows=cloneArr(P.rows);
+  var hs=P.headers.slice();
   var changed={}, filled=0, blank=0;
   var mode=P.baseMode||'manual';
   if (mode!=='column' && mode!=='today') mode='manual';
@@ -2037,21 +2066,33 @@ function runProcess(P,base){
   if (mode==='column' && bi<0){
     baseWarning='未找到或没有指定基准日期列「'+String(P.baseCol||'')+'」，本次已回退到'+(P.baseMode==='today'?'当天':'手动')+'日期 '+isoOf(fallback.y,fallback.m,fallback.d)+'。';
   }
+  /* 覆盖已有列时的空值/异常处理：keep=保留原值（默认），clear=清空该格 */
+  var emptyMode=P.overwriteEmpty==='clear'?'clear':'keep';
 
-  /* 规则只依赖原始列：先把上下文和新列名准备好，再按行一次扫过，避免每条规则重复全表遍历 */
-  var ctxs=[];
+  /* 规则上下文预构建：显式目标列名允许覆盖已有列（不加后缀、不报错）；自动命名仍去重，避免误覆盖原列 */
+  var ctxs=[], overwritten={}, overwriteCols=0;
   for (var k=0;k<P.rules.length;k++){
     var rule=P.rules[k], op=findOp(rule.op);
     if(!op) continue;
     var si=P.headers.indexOf(rule.field);
     if(si<0) continue;
     var si2=op.f2?P.headers.indexOf(rule.field2):-1;
-    var name=rule.name&&String(rule.name).replace(/^\s+|\s+$/g,'')?String(rule.name).replace(/^\s+|\s+$/g,''):op.short;
-    var used=0, finalName=name;
-    while (hs.indexOf(finalName)>=0){ used++; finalName=name+'_'+used; }
-    hs.push(finalName);
-    ctxs.push({op:op,si:si,si2:si2,ci:hs.length-1,p:rule.params||{},field:rule.field});
+    var rawName=rule.name&&String(rule.name).replace(/^\s+|\s+$/g,'')?String(rule.name).replace(/^\s+|\s+$/g,''):'';
+    var name=rawName?rawName:op.short;
+    var ci, isNew;
+    if (rawName){
+      var exist=hs.indexOf(rawName);
+      if (exist>=0){ ci=exist; isNew=false; if(!overwritten[rawName]){ overwritten[rawName]=1; overwriteCols++; } }
+      else { hs.push(rawName); ci=hs.length-1; isNew=true; }
+    } else {
+      var finalName=name, used=0;
+      while (hs.indexOf(finalName)>=0){ used++; finalName=name+'_'+used; }
+      hs.push(finalName); ci=hs.length-1; isNew=true;
+    }
+    ctxs.push({op:op,si:si,si2:si2,ci:ci,isNew:isNew,p:rule.params||{},field:rule.field,
+               cache:{},memo:/^(id_|date_|money_|case_|elem_|crime_)/.test(op.id)});
   }
+  var addedCols=hs.length-P.headers.length;
 
   var issues=[], issueCount=0, fallbackRows=0;
   function addIssue(row,type,value,reason){
@@ -2067,8 +2108,12 @@ function runProcess(P,base){
     baseCache[key]=b;
     return b;
   }
+  var fixedBaseKey=(bi<0)?(fallback.y+'-'+fallback.m+'-'+fallback.d):null;
 
-  for (var i=0;i<rows.length;i++){
+  var rows=P.rows, n=rows.length, ncol=hs.length;
+  var outRows=new Array(n);
+  var preserved=0;
+  for (var i=0;i<n;i++){
     var rb=null;
     if (bi>=0){
       rb=rowBase(rows[i][bi]);
@@ -2078,26 +2123,44 @@ function runProcess(P,base){
       }
     }
     var useBase=rb||fallback;
+    var baseKey=fixedBaseKey||(useBase.y+'-'+useBase.m+'-'+useBase.d);
+    var row=rows[i], nrow=row.slice();
+    nrow.length=ncol;
     for (var q=0;q<ctxs.length;q++){
-      var cx=ctxs[q], out='';
+      var cx=ctxs[q];
+      var raw=row[cx.si], out, cached=false, ck=null;
       try{
-        out=cx.op.run(rows[i][cx.si],{
-          p:cx.p,
-          base:(cx.op.base && bi>=0 && !rb)?null:useBase,
-          v2:cx.si2>=0?rows[i][cx.si2]:'',
-          field:cx.field
-        });
+        if (cx.memo){
+          ck='k'+String(raw)+(cx.op.base?'\u0000'+baseKey:'')+(cx.op.f2?'\u0000'+String(row[cx.si2]):'');
+          if (cx.cache[ck]!==undefined){ out=cx.cache[ck]; cached=true; }
+        }
+        if (!cached){
+          out=cx.op.run(raw,{
+            p:cx.p,
+            base:(cx.op.base && bi>=0 && !rb)?null:useBase,
+            v2:cx.si2>=0?row[cx.si2]:'',
+            field:cx.field
+          });
+          if (out==null) out='';
+          else if (typeof out!=='string') out=String(out);
+          if (ck!==null) cx.cache[ck]=out;
+        }
       }catch(e){
-        addIssue(i+1,cx.op.short,rows[i][cx.si],'处理异常：'+(e&&e.message||e));
+        addIssue(i+1,cx.op.short,raw,'处理异常：'+(e&&e.message||e));
         out='';
       }
-      if (out==null) out='';
-      else if (typeof out!=='string') out=String(out);
-      rows[i].push(out);
-      if(out!==''){ filled++; changed[i+'_'+cx.ci]=true; } else blank++;
+      /* 空值/异常写入策略：新增列始终写入（含空）；覆盖列默认保留原值，emptyMode==='clear' 才清空 */
+      if (cx.isNew || out!=='' || emptyMode==='clear'){
+        nrow[cx.ci]=out;
+        if(out!==''){ filled++; changed[i+'_'+cx.ci]=true; } else blank++;
+      } else {
+        preserved++;
+      }
     }
+    outRows[i]=nrow;
   }
-  return {headers:hs,rows:rows,changed:changed,filled:filled,blank:blank,cols:ctxs.length,
+  return {headers:hs,rows:outRows,changed:changed,filled:filled,blank:blank,cols:ctxs.length,
+          addedCols:addedCols,overwriteCols:overwriteCols,preserved:preserved,
           issues:issues,issueCount:issueCount,baseMode:mode,baseCol:P.baseCol||'',
           baseWarning:baseWarning,fallbackRows:fallbackRows};
 }
@@ -2604,8 +2667,10 @@ window.DWB={
       var op=E.findOp(r.op);
       var label=op?op.label:r.op;
       var name=r.name||(op?op.short:'');
+      var isOw=r.name&&P.headers.indexOf(r.name)>=0;
       h+='<div class="prule" data-ri="'+i+'"><span class="idx">'+(i+1)+'</span>'+
          '<div class="pbody"><b>'+esc(r.field)+'<span class="arrow">→</span>'+esc(name)+'</b>'+
+         (isOw?'<span style="margin-left:6px;padding:1px 6px;font-size:10.5px;color:#f59e0b;border:1px solid rgba(245,158,11,.5);border-radius:8px;">覆盖「'+esc(r.name)+'」</span>':'')+
          '<small>'+esc(op?op.g:'')+(r.field2?' · 对照：'+esc(r.field2):'')+(r.paramText?' · '+esc(r.paramText):'')+'</small></div>'+
          '<button class="pdel" data-del="'+i+'">删除</button></div>';
     });
@@ -2722,6 +2787,7 @@ window.DWB={
     var mode=$('procBaseMode').value;
     var base=(mode==='today')?todayBase():baseFromInput();
     P.base=base; P.baseMode=mode; P.baseCol=$('procBaseCol').value;
+    P.overwriteEmpty=$('procOverwriteEmpty')?$('procOverwriteEmpty').value:'keep';
     try {
       var res=E.runProcess(P,base);
       P.result=res;
@@ -2729,9 +2795,11 @@ window.DWB={
       renderTable('procTable',res.headers,res.rows,res.changed,null,200);
       setStep('st-p',4);
       var blankNote=res.blank?('，另有 <b>'+res.blank+'</b> 个单元格因原值缺失或无法识别而留空'):'';
+      var preserveNote=res.preserved?('，<b>'+res.preserved+'</b> 个单元格因计算为空/异常而保留了原值'):'';
+      var colNote='<b>'+res.addedCols+'</b> 列'+(res.overwriteCols?('，覆盖已有 <b>'+res.overwriteCols+'</b> 列'):'');
       var warnNote=res.baseWarning?'<br><span style="color:#fde68a;">⚠ '+esc(res.baseWarning)+'</span>':'';
       if (res.issueCount) warnNote+='<br><span style="color:#fde68a;">⚠ 有 <b>'+res.issueCount+'</b> 处异常已按安全策略处理（留空或回退），明细见下方提示框；整体处理未中断。</span>';
-      showResult('procResult','ok','处理完成：新增 <b>'+res.cols+'</b> 列，填充 <b>'+res.filled+'</b> 个单元格'+blankNote+'。结果共 '+res.rows.length+' 行 × '+res.headers.length+' 列，黄色底为新增列。'+warnNote);
+      showResult('procResult','ok','处理完成：新增 '+colNote+'，填充 <b>'+res.filled+'</b> 个单元格'+blankNote+preserveNote+'。结果共 '+res.rows.length+' 行 × '+res.headers.length+' 列，黄色底为本次处理的列。'+warnNote);
       if (res.issueCount || res.baseWarning){
         var lines=[];
         if (res.baseWarning) lines.push('<b>基准日期回退：</b>'+esc(res.baseWarning));
